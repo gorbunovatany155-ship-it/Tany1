@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Логопед Волшебник</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ffebf3;
+      font-family: 'Comic Sans MS', 'Marker Felt', 'sans-serif';
+    }
+    canvas {
+      display: block;
+      background: #ffebf3;
+    }
+    #info {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 10;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+      padding: 2rem;
+      background: rgba(255, 105, 180, 0.85);
+      border-radius: 20px;
+      max-width: 90%;
+      backdrop-filter: blur(5px);
+      border: 4px dashed #ffffff;
+    }
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+    p {
+      font-size: 1.4rem;
+      margin: 0.7rem 0;
+    }
+    .contact {
+      margin-top: 1.2rem;
+      font-weight: bold;
+      font-size: 1.5rem;
+      color: #fff0f5;
+    }
+    .vk-link {
+      margin-top: 1rem;
+      font-size: 1.4rem;
+      display: block;
+      color: #ffffff;
+      text-decoration: underline;
+    }
+    .vk-link:hover {
+      color: #ffd7eb;
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 2rem; }
+      p { font-size: 1.1rem; }
+      .contact { font-size: 1.2rem; }
+      .vk-link { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div id="info">
+    <h1>✨ Логопед Волшебник ✨</h1>
+    <p>Онлайн-логопед для детей и взрослых</p>
+    <p>Индивидуальные занятия • Игровые методики • Видимый результат уже с первых уроков!</p>
+    <p class="contact">📞 +7 (905) 964-06-57</p>
+    <a href="https://vk.ru/logoped_mag" target="_blank" class="vk-link">💬 Моё сообщество ВКонтакте</a>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const balls = [];
+    const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', '#118AB2', '#EF476F'];
+
+    class Ball {
+      constructor() {
+        this.reset();
+        this.size = Math.random() * 40 + 15;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        this.vx = (Math.random() - 0.5) * 2;
+        this.vy = (Math.random() - 0.5) * 2;
+      }
+
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        this.alpha = 0.6 + Math.sin(Date.now() * 0.001) * 0.2;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color + Math.floor(this.alpha * 255).toString(16).padStart(2, '0');
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 20; i++) {
+      balls.push(new Ball());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const gradient = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height / 2, 0,
+        canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height)
+      );
+      gradient.addColorStop(0, '#ffebf3');
+      gradient.addColorStop(1, '#ffe0f7');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      balls.forEach(ball => {
+        ball.update();
+        ball.draw();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
